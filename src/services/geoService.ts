@@ -32,14 +32,14 @@ const KNOWN_PLACES: Record<string, Place> = {
   murree: { name: 'Murree', country: 'Pakistan', lat: 33.907, lng: 73.3943 },
   hunza: { name: 'Hunza', country: 'Pakistan', lat: 36.3167, lng: 74.65 },
   skardu: { name: 'Skardu', country: 'Pakistan', lat: 35.2971, lng: 75.6333 },
-  dubai: { name: 'Dubai', country: 'UAE', lat: 25.2048, lng: 55.2708 },
-  'abu dhabi': { name: 'Abu Dhabi', country: 'UAE', lat: 24.4539, lng: 54.3773 },
-  sharjah: { name: 'Sharjah', country: 'UAE', lat: 25.3463, lng: 55.4209 },
+  dubai: { name: 'Dubai', country: 'United Arab Emirates', lat: 25.2048, lng: 55.2708 },
+  'abu dhabi': { name: 'Abu Dhabi', country: 'United Arab Emirates', lat: 24.4539, lng: 54.3773 },
+  sharjah: { name: 'Sharjah', country: 'United Arab Emirates', lat: 25.3463, lng: 55.4209 },
   bangkok: { name: 'Bangkok', country: 'Thailand', lat: 13.7563, lng: 100.5018 },
   thailand: { name: 'Bangkok', country: 'Thailand', lat: 13.7563, lng: 100.5018 },
   phuket: { name: 'Phuket', country: 'Thailand', lat: 7.8804, lng: 98.3923 },
   pattaya: { name: 'Pattaya', country: 'Thailand', lat: 12.9236, lng: 100.8825 },
-  london: { name: 'London', country: 'UK', lat: 51.5074, lng: -0.1278 },
+  london: { name: 'London', country: 'United Kingdom', lat: 51.5074, lng: -0.1278 },
   paris: { name: 'Paris', country: 'France', lat: 48.8566, lng: 2.3522 },
   istanbul: { name: 'Istanbul', country: 'Turkey', lat: 41.0082, lng: 28.9784 },
   riyadh: { name: 'Riyadh', country: 'Saudi Arabia', lat: 24.7136, lng: 46.6753 },
@@ -50,7 +50,7 @@ const KNOWN_PLACES: Record<string, Place> = {
   singapore: { name: 'Singapore', country: 'Singapore', lat: 1.3521, lng: 103.8198 },
   'kuala lumpur': { name: 'Kuala Lumpur', country: 'Malaysia', lat: 3.139, lng: 101.6869 },
   tokyo: { name: 'Tokyo', country: 'Japan', lat: 35.6762, lng: 139.6503 },
-  'new york': { name: 'New York', country: 'USA', lat: 40.7128, lng: -74.006 },
+  'new york': { name: 'New York', country: 'United States', lat: 40.7128, lng: -74.006 },
   toronto: { name: 'Toronto', country: 'Canada', lat: 43.6532, lng: -79.3832 },
   sydney: { name: 'Sydney', country: 'Australia', lat: -33.8688, lng: 151.2093 },
 };
@@ -58,20 +58,56 @@ const KNOWN_PLACES: Record<string, Place> = {
 const geocodeCache = new Map<string, Place[]>();
 const routeCache = new Map<string, LatLng[]>();
 
+export function parseCoordinatesOrMapsUrl(
+  input: string
+): { lat: number; lng: number } | null {
+  const s = input.trim();
+  if (!s) return null;
+
+  // Match Google Maps @lat,lng or !3dlat!4dlng or q=lat,lng
+  const atMatch = s.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+  if (atMatch) {
+    const lat = Number(atMatch[1]);
+    const lng = Number(atMatch[2]);
+    if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) return { lat, lng };
+  }
+
+  const bangMatch = s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+  if (bangMatch) {
+    const lat = Number(bangMatch[1]);
+    const lng = Number(bangMatch[2]);
+    if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) return { lat, lng };
+  }
+
+  // Plain "lat, lng" or "lat lng"
+  const pairMatch = s.match(/(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)/);
+  if (pairMatch) {
+    const lat = Number(pairMatch[1]);
+    const lng = Number(pairMatch[2]);
+    if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) return { lat, lng };
+  }
+
+  return null;
+}
+
 export async function searchPlaces(query: string): Promise<Place[]> {
   const clean = query.trim().toLowerCase();
   if (clean.length < 2) return [];
 
   // Instant matches from known places first
-  const localMatches: Place[] = [];
+  const merged: Place[] = [];
   const seen = new Set<string>();
+  const addUnique = (p: Place) => {
+    const k = `${p.name.toLowerCase()}-${(p.country ?? '').toLowerCase()}`;
+    if (!seen.has(k)) {
+      seen.add(k);
+      merged.push(p);
+    }
+  };
+
   for (const [key, place] of Object.entries(KNOWN_PLACES)) {
     if (key.includes(clean) || place.name.toLowerCase().includes(clean)) {
-      const k = `${place.name}-${place.country}`;
-      if (!seen.has(k)) {
-        seen.add(k);
-        localMatches.push(place);
-      }
+      addUnique(place);
     }
   }
 
@@ -79,41 +115,58 @@ export async function searchPlaces(query: string): Promise<Place[]> {
     return geocodeCache.get(clean)!;
   }
 
+  // Primary geocoder: Photon (OpenStreetMap)
   try {
     const res = await fetch(
       `https://photon.komoot.io/api/?q=${encodeURIComponent(query.trim())}&limit=5`,
-      { signal: AbortSignal.timeout(5000) }
+      { signal: AbortSignal.timeout(4500) }
     );
     if (res.ok) {
       const data = await res.json();
-      const remote: Place[] = (data.features ?? []).map(
-        (f: {
-          geometry: { coordinates: [number, number] };
-          properties: { name?: string; city?: string; country?: string };
-        }) => ({
-          name: f.properties.name || f.properties.city || query.trim(),
-          country: f.properties.country,
+      for (const f of data.features ?? []) {
+        addUnique({
+          name: f.properties?.name || f.properties?.city || query.trim(),
+          country: f.properties?.country,
           lat: f.geometry.coordinates[1],
           lng: f.geometry.coordinates[0],
-        })
-      );
-      const merged = [...localMatches];
-      for (const p of remote) {
-        const k = `${p.name.toLowerCase()}-${(p.country ?? '').toLowerCase()}`;
-        if (!seen.has(k)) {
-          seen.add(k);
-          merged.push(p);
-        }
+        });
       }
-      const result = merged.slice(0, 6);
-      geocodeCache.set(clean, result);
-      return result;
     }
   } catch {
-    // Offline or timeout fallback to local matches
+    // Continue to fallback geocoder
   }
 
-  return localMatches.slice(0, 6);
+  // Secondary fallback geocoder: OpenStreetMap Nominatim (great for smaller towns & villages)
+  if (merged.length < 2) {
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query.trim())}&limit=5&addressdetails=1`,
+        { signal: AbortSignal.timeout(4500) }
+      );
+      if (res.ok) {
+        const items = await res.json();
+        for (const item of items ?? []) {
+          const shortName =
+            item.name ||
+            String(item.display_name || query.trim())
+              .split(',')[0]
+              .trim();
+          addUnique({
+            name: shortName,
+            country: item.address?.country,
+            lat: Number(item.lat),
+            lng: Number(item.lon),
+          });
+        }
+      }
+    } catch {
+      // Offline fallback
+    }
+  }
+
+  const result = merged.slice(0, 6);
+  geocodeCache.set(clean, result);
+  return result;
 }
 
 export async function resolveSinglePlace(name: string): Promise<Place | null> {

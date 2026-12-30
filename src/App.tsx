@@ -14,6 +14,7 @@ import {
   Car,
   RotateCcw,
   ShieldCheck,
+  Film,
 } from 'lucide-react';
 import { Place, ReelSettings, ResolvedLeg, TripInput } from './types';
 import {
@@ -23,6 +24,12 @@ import {
   NEON_PALETTE,
   parsePlainTextTrips,
 } from './services/geoService';
+import {
+  getVideosCreatedCount,
+  incrementVideosCreatedCount,
+  initAnalytics,
+  trackEvent,
+} from './services/analytics';
 import { CityAutocomplete } from './components/CityAutocomplete';
 import { ReelPreview } from './components/ReelPreview';
 
@@ -55,6 +62,18 @@ export default function App() {
     showOutro: true,
   });
   const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [videosCreated, setVideosCreated] = useState<number | null>(null);
+
+  // Initialize Aptabase privacy-first analytics & load global videos-created counter
+  useEffect(() => {
+    initAnalytics();
+    trackEvent('app_opened', {
+      host: window.location.hostname || 'unknown',
+      referrer: document.referrer ? new URL(document.referrer).hostname : 'direct',
+      locale: navigator.language || 'unknown',
+    });
+    getVideosCreatedCount().then((count) => setVideosCreated(count));
+  }, []);
 
   const introFrames = settings.showIntro ? 65 : 0;
   const outroFrames = settings.showOutro ? 90 : 0;
@@ -89,6 +108,11 @@ export default function App() {
     };
 
     setTrips((prev) => [...prev, newTrip]);
+    trackEvent('trip_added', {
+      mode: newTrip.mode,
+      round_trip: newTrip.roundTrip,
+      repeat: newTrip.repeat,
+    });
 
     // Smart auto-chain: set next "From" city to where this trip ended!
     const nextOrigin = newTrip.roundTrip ? newTrip.from : newTrip.to;
@@ -109,6 +133,7 @@ export default function App() {
         setFromPlace(last.roundTrip ? last.from : last.to);
         setQuickText('');
         setShowQuickPaste(false);
+        trackEvent('quick_paste_used', { trip_count: parsed.length });
       }
     } finally {
       setParsingText(false);
@@ -159,6 +184,17 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2">
+            {videosCreated !== null && (
+              <div
+                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-400/10 border border-emerald-400/25 text-xs font-semibold text-emerald-300 tabular-nums"
+                title="Total travel reels created"
+              >
+                <Film className="w-3.5 h-3.5" />
+                <span>
+                  {videosCreated.toLocaleString()} {videosCreated === 1 ? 'reel' : 'reels'} created
+                </span>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => setShowQuickPaste((s) => !s)}
@@ -557,6 +593,15 @@ export default function App() {
             outroFrames={outroFrames}
             loadingRoutes={loadingRoutes}
             audioFile={audioFile}
+            onVideoExported={async ({ tripCount, totalKm: km, format }) => {
+              trackEvent('video_exported', {
+                trip_count: tripCount,
+                total_km: km,
+                format,
+              });
+              const updated = await incrementVideosCreatedCount();
+              setVideosCreated(updated);
+            }}
           />
         </div>
         </div>

@@ -55,6 +55,7 @@ Open **http://localhost:5173** in your browser.
 1. Push this repo to GitHub.
 2. Import into **Vercel**, **Netlify**, or **Cloudflare Pages**.
 3. Set Build Command: `npm run build` and Output Directory: `dist`.
+4. *(Optional)* Add `VITE_APTABASE_APP_KEY` in your hosting environment variables to track privacy-first opens & exports with [Aptabase](https://aptabase.com).
 
 ---
 

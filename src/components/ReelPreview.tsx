@@ -25,6 +25,7 @@ interface ReelPreviewProps {
   outroFrames: number;
   loadingRoutes: boolean;
   audioFile: File | null;
+  onVideoExported?: (info: { tripCount: number; totalKm: number; format: string }) => void;
 }
 
 export const ReelPreview: React.FC<ReelPreviewProps> = ({
@@ -34,6 +35,7 @@ export const ReelPreview: React.FC<ReelPreviewProps> = ({
   outroFrames,
   loadingRoutes,
   audioFile,
+  onVideoExported,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [frame, setFrame] = useState(0);
@@ -200,6 +202,12 @@ export const ReelPreview: React.FC<ReelPreviewProps> = ({
 
       setExportProgress(100);
       setExportDone(true);
+      const exportedKm = legs.reduce((s, l) => s + l.distanceKm, 0);
+      onVideoExported?.({
+        tripCount: legs.length,
+        totalKm: exportedKm,
+        format: ext,
+      });
       setTimeout(() => setExportDone(false), 4000);
     } finally {
       setExporting(false);
