@@ -1,0 +1,16 @@
+{
+  "name": "travelmapreel",
+  "short_name": "travelmapreel",
+  "description": "Free open-source satellite travel map reel generator",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090d0b",
+  "theme_color": "#090d0b",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
