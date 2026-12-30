@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { MapPin, Loader2, PlusCircle, LocateFixed, Check, X } from 'lucide-react';
 import { Place } from '../types';
 import { parseCoordinatesOrMapsUrl, searchPlaces } from '../services/geoService';
-import { trackEvent } from '../services/analytics';
 
 interface CityAutocompleteProps {
   label: string;
@@ -99,9 +98,6 @@ export const CityAutocomplete: React.FC<CityAutocompleteProps> = ({
     setManualOpen(false);
     setOpen(false);
     setManualCoordInput('');
-    trackEvent('custom_city_added', {
-      source: manualCoordInput.includes('http') ? 'gmaps_url' : 'manual_coords',
-    });
   };
 
   const showDropdown = open && !manualOpen && query.trim().length >= 2;

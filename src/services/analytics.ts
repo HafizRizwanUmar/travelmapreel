@@ -1,27 +1,28 @@
 import { init, trackEvent as aptabaseTrack } from '@aptabase/web';
 
+const APTABASE_APP_KEY = 'A-US-4619385257';
+
 let initialized = false;
 
 export function initAnalytics() {
   if (initialized) return;
-  const appKey = import.meta.env.VITE_APTABASE_APP_KEY as string | undefined;
-  if (appKey && appKey.trim().length > 0) {
-    try {
-      init(appKey.trim());
-      initialized = true;
-    } catch {
-      // Ignore initialization errors so app never breaks
-    }
+  try {
+    init(APTABASE_APP_KEY);
+    initialized = true;
+  } catch {
+    // Non-blocking analytics
   }
 }
 
-export function trackEvent(
-  eventName: string,
-  props?: Record<string, string | number | boolean>
-) {
-  if (!initialized) return;
+export function trackReelDownloaded(props: {
+  trip_count: number;
+  total_km: number;
+  format: string;
+  total_reels_count: number;
+}) {
+  if (!initialized) initAnalytics();
   try {
-    aptabaseTrack(eventName, props);
+    aptabaseTrack('reel_downloaded', props);
   } catch {
     // Non-blocking analytics
   }

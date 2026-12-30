@@ -15,6 +15,8 @@ import {
   RotateCcw,
   ShieldCheck,
   Film,
+  Star,
+  X,
 } from 'lucide-react';
 import { Place, ReelSettings, ResolvedLeg, TripInput } from './types';
 import {
@@ -28,7 +30,7 @@ import {
   getVideosCreatedCount,
   incrementVideosCreatedCount,
   initAnalytics,
-  trackEvent,
+  trackReelDownloaded,
 } from './services/analytics';
 import { CityAutocomplete } from './components/CityAutocomplete';
 import { ReelPreview } from './components/ReelPreview';
@@ -63,15 +65,11 @@ export default function App() {
   });
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [videosCreated, setVideosCreated] = useState<number | null>(null);
+  const [showRateModal, setShowRateModal] = useState(false);
 
-  // Initialize Aptabase privacy-first analytics & load global videos-created counter
+  // Initialize Aptabase & load global reels-downloaded counter
   useEffect(() => {
     initAnalytics();
-    trackEvent('app_opened', {
-      host: window.location.hostname || 'unknown',
-      referrer: document.referrer ? new URL(document.referrer).hostname : 'direct',
-      locale: navigator.language || 'unknown',
-    });
     getVideosCreatedCount().then((count) => setVideosCreated(count));
   }, []);
 
@@ -108,11 +106,6 @@ export default function App() {
     };
 
     setTrips((prev) => [...prev, newTrip]);
-    trackEvent('trip_added', {
-      mode: newTrip.mode,
-      round_trip: newTrip.roundTrip,
-      repeat: newTrip.repeat,
-    });
 
     // Smart auto-chain: set next "From" city to where this trip ended!
     const nextOrigin = newTrip.roundTrip ? newTrip.from : newTrip.to;
@@ -133,7 +126,6 @@ export default function App() {
         setFromPlace(last.roundTrip ? last.from : last.to);
         setQuickText('');
         setShowQuickPaste(false);
-        trackEvent('quick_paste_used', { trip_count: parsed.length });
       }
     } finally {
       setParsingText(false);
@@ -594,18 +586,69 @@ export default function App() {
             loadingRoutes={loadingRoutes}
             audioFile={audioFile}
             onVideoExported={async ({ tripCount, totalKm: km, format }) => {
-              trackEvent('video_exported', {
+              const updated = await incrementVideosCreatedCount();
+              setVideosCreated(updated);
+              trackReelDownloaded({
                 trip_count: tripCount,
                 total_km: km,
                 format,
+                total_reels_count: updated,
               });
-              const updated = await incrementVideosCreatedCount();
-              setVideosCreated(updated);
+              setShowRateModal(true);
             }}
           />
         </div>
         </div>
       </main>
+
+      {/* Post-Export GitHub Star / Rating Modal (shown ONLY after a reel is exported) */}
+      {showRateModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="relative w-full max-w-md rounded-2xl bg-[#101813] border border-emerald-400/30 shadow-2xl p-6 text-center flex flex-col items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setShowRateModal(false)}
+              className="absolute top-3.5 right-3.5 p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              aria-label="Close"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="w-12 h-12 rounded-2xl bg-amber-400/15 border border-amber-300/30 flex items-center justify-center">
+              <Star className="w-6 h-6 text-amber-300 fill-amber-300" />
+            </div>
+
+            <div>
+              <h3 className="text-lg font-bold text-white">Your travel reel is downloaded!</h3>
+              <p className="text-xs sm:text-sm text-zinc-300 mt-1.5 leading-relaxed">
+                <span className="font-semibold text-white">travelmapreel</span> is 100% free,
+                private, and open source. If it saved you time, would you rate us with a star on
+                GitHub?
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2.5 w-full pt-1">
+              <a
+                href="https://github.com/HafizRizwanUmar/travelmapreel"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setShowRateModal(false)}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-amber-300 hover:bg-amber-200 text-zinc-950 font-bold text-sm flex items-center justify-center gap-2 transition"
+              >
+                <Star className="w-4 h-4 fill-zinc-950" />
+                Rate on GitHub
+              </a>
+              <button
+                type="button"
+                onClick={() => setShowRateModal(false)}
+                className="py-2.5 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-zinc-300 text-sm font-medium transition cursor-pointer"
+              >
+                Maybe later
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
