@@ -13,6 +13,7 @@ import {
   Plane,
   Car,
   RotateCcw,
+  ShieldCheck,
 } from 'lucide-react';
 import { Place, ReelSettings, ResolvedLeg, TripInput } from './types';
 import {
@@ -179,7 +180,39 @@ export default function App() {
       </header>
 
       {/* Main Studio Grid */}
-      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
+        {/* Privacy-First Hero Pitch Banner */}
+        <section className="relative overflow-hidden rounded-2xl border border-emerald-400/20 bg-gradient-to-r from-emerald-500/[0.09] via-cyan-500/[0.06] to-white/[0.03] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-400/15 border border-emerald-400/30 flex items-center justify-center shrink-0 mt-0.5">
+              <ShieldCheck className="w-5 h-5 text-emerald-400" />
+            </div>
+            <div>
+              <h2 className="text-sm sm:text-base font-bold text-white leading-snug">
+                Uploading your Google Maps Timeline JSON to AI is scary.{' '}
+                <span className="text-emerald-300">Don&apos;t do it—try this instead.</span>
+              </h2>
+              <p className="text-xs text-zinc-300/90 mt-0.5 leading-relaxed max-w-3xl">
+                Your location history exposes your home address, daily routine, and private timestamps.
+                Here, you only add the trips you actually want to share—rendered 100% locally in your browser with zero uploads.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0 pl-12 md:pl-0">
+            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-black/40 border border-white/10 text-emerald-300">
+              No JSON Upload
+            </span>
+            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-black/40 border border-white/10 text-cyan-300">
+              100% In-Browser
+            </span>
+            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-black/40 border border-white/10 text-zinc-200">
+              Zero Tracking
+            </span>
+          </div>
+        </section>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT COLUMN: Visual Trip Builder */}
         <div className="lg:col-span-7 flex flex-col gap-5">
           {/* Optional Quick-Paste Plain Text Drawer */}
@@ -525,6 +558,7 @@ export default function App() {
             loadingRoutes={loadingRoutes}
             audioFile={audioFile}
           />
+        </div>
         </div>
       </main>
     </div>

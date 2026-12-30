@@ -17,6 +17,14 @@
 
 ---
 
+## Why travelmapreel? (Privacy First)
+
+**Uploading your Google Maps Timeline JSON to AI is scary.** That file contains your home address, daily routine, private visits, and exact timestamps for every day of your life.
+
+**Don't upload your location history—try `travelmapreel` instead.** You only pick the cities and trips you actually want to share, and the entire 9:16 satellite video renders **100% locally in your browser** with zero servers, zero accounts, and zero tracking.
+
+---
+
 ## Features
 
 - **Visual Trip Builder (Zero JSON)** — Add trips with live worldwide city autocomplete (`From → To`), automatic destination chaining, one-click **Round Trip (`↔`)**, **Repeat (`1×–10×`)**, and **Explore City** local loops.
