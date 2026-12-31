@@ -136,13 +136,13 @@ export const CityAutocomplete: React.FC<CityAutocompleteProps> = ({
             <button
               key={`${place.name}-${place.lat}-${idx}`}
               type="button"
-              onMouseDown={(e) => {
-                e.preventDefault();
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
                 onChange(place);
                 setQuery(place.name);
                 setOpen(false);
               }}
-              className="w-full text-left px-3.5 py-2.5 hover:bg-emerald-400/15 flex items-center justify-between gap-2 transition border-b border-white/5"
+              className="w-full text-left px-3.5 py-2.5 hover:bg-emerald-400/15 flex items-center justify-between gap-2 transition border-b border-white/5 cursor-pointer"
             >
               <span className="text-sm font-medium text-white truncate">{place.name}</span>
               {place.country && (
@@ -160,8 +160,8 @@ export const CityAutocomplete: React.FC<CityAutocompleteProps> = ({
           {/* Manual custom place button */}
           <button
             type="button"
-            onMouseDown={(e) => {
-              e.preventDefault();
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
               setManualName(query.trim());
               setManualOpen(true);
             }}

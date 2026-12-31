@@ -115,53 +115,30 @@ export async function searchPlaces(query: string): Promise<Place[]> {
     return geocodeCache.get(clean)!;
   }
 
-  // Primary geocoder: Photon (OpenStreetMap)
+  // CORS-friendly OpenStreetMap Nominatim geocoder (supports cities, towns, and villages worldwide)
   try {
     const res = await fetch(
-      `https://photon.komoot.io/api/?q=${encodeURIComponent(query.trim())}&limit=5`,
-      { signal: AbortSignal.timeout(4500) }
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query.trim())}&limit=6&addressdetails=1`,
+      { signal: AbortSignal.timeout(5000) }
     );
     if (res.ok) {
-      const data = await res.json();
-      for (const f of data.features ?? []) {
+      const items = await res.json();
+      for (const item of items ?? []) {
+        const shortName =
+          item.name ||
+          String(item.display_name || query.trim())
+            .split(',')[0]
+            .trim();
         addUnique({
-          name: f.properties?.name || f.properties?.city || query.trim(),
-          country: f.properties?.country,
-          lat: f.geometry.coordinates[1],
-          lng: f.geometry.coordinates[0],
+          name: shortName,
+          country: item.address?.country,
+          lat: Number(item.lat),
+          lng: Number(item.lon),
         });
       }
     }
   } catch {
-    // Continue to fallback geocoder
-  }
-
-  // Secondary fallback geocoder: OpenStreetMap Nominatim (great for smaller towns & villages)
-  if (merged.length < 2) {
-    try {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query.trim())}&limit=5&addressdetails=1`,
-        { signal: AbortSignal.timeout(4500) }
-      );
-      if (res.ok) {
-        const items = await res.json();
-        for (const item of items ?? []) {
-          const shortName =
-            item.name ||
-            String(item.display_name || query.trim())
-              .split(',')[0]
-              .trim();
-          addUnique({
-            name: shortName,
-            country: item.address?.country,
-            lat: Number(item.lat),
-            lng: Number(item.lon),
-          });
-        }
-      }
-    } catch {
-      // Offline fallback
-    }
+    // Offline fallback to known places
   }
 
   const result = merged.slice(0, 6);

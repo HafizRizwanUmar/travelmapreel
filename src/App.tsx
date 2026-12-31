@@ -173,7 +173,7 @@ export default function App() {
                 </h1>
                 {videosCreated !== null && (
                   <span
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/25 text-[10px] sm:text-[11px] font-semibold text-emerald-300 tabular-nums whitespace-nowrap"
+                    className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/25 text-[11px] font-semibold text-emerald-300 tabular-nums whitespace-nowrap"
                     title="Total travel reels downloaded"
                   >
                     <Film className="w-3 h-3 shrink-0" />
@@ -252,6 +252,12 @@ export default function App() {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 shrink-0 pl-12 md:pl-0">
+            {videosCreated !== null && (
+              <span className="sm:hidden inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-emerald-300 tabular-nums">
+                <Film className="w-3 h-3" />
+                {videosCreated.toLocaleString()} {videosCreated === 1 ? 'reel' : 'reels'}
+              </span>
+            )}
             <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-black/40 border border-white/10 text-emerald-300">
               No JSON Upload
             </span>
@@ -428,10 +434,12 @@ export default function App() {
 
           {/* YOUR TRIPS LIST */}
           <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <div>
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
                 <h3 className="text-sm font-bold text-white">
-                  Your Timeline ({resolvedLegs.length} trips • {totalKm.toLocaleString()} km)
+                  {loadingRoutes && resolvedLegs.length === 0
+                    ? 'Your Timeline (mapping routes...)'
+                    : `Your Timeline (${resolvedLegs.length} ${resolvedLegs.length === 1 ? 'trip' : 'trips'} • ${totalKm.toLocaleString()} km)`}
                 </h3>
                 <p className="text-xs text-zinc-400">
                   Trips play in this exact order. Reorder or remove anytime.
@@ -445,7 +453,7 @@ export default function App() {
                     setFromPlace(null);
                     setToPlace(null);
                   }}
-                  className="text-xs text-rose-400 hover:text-rose-300 font-medium cursor-pointer"
+                  className="text-xs text-rose-400 hover:text-rose-300 font-medium cursor-pointer whitespace-nowrap shrink-0"
                 >
                   Clear All
                 </button>
