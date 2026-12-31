@@ -156,54 +156,78 @@ export default function App() {
         <div className="absolute bottom-0 right-1/4 w-[420px] h-[420px] rounded-full bg-cyan-500/10 blur-[130px]" />
       </div>
 
-      {/* Top Navigation */}
-      <header className="relative z-10 border-b border-white/10 bg-[#090d0b]/80 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
+      {/* Responsive Sticky Glass Navigation */}
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#090d0b]/85 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+          {/* Brand + Live Counter */}
+          <div className="flex items-center gap-2.5 min-w-0">
             <img
               src="/logo.png"
               alt="travelmapreel logo"
-              className="w-9 h-9 rounded-xl shadow-lg shadow-emerald-500/15"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shadow-lg shadow-emerald-500/15 shrink-0"
             />
-            <div>
-              <h1 className="font-black text-base tracking-tight leading-none">
-                travelmap<span className="text-emerald-400">reel</span>
-              </h1>
-              <span className="hidden sm:inline-block text-[11px] text-zinc-400">
-                Open-source satellite travel timeline video generator
-              </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="font-black text-sm sm:text-base tracking-tight leading-none whitespace-nowrap">
+                  travelmap<span className="text-emerald-400">reel</span>
+                </h1>
+                {videosCreated !== null && (
+                  <span
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/25 text-[10px] sm:text-[11px] font-semibold text-emerald-300 tabular-nums whitespace-nowrap"
+                    title="Total travel reels downloaded"
+                  >
+                    <Film className="w-3 h-3 shrink-0" />
+                    <span>{videosCreated.toLocaleString()}</span>
+                    <span className="hidden md:inline">
+                      {videosCreated === 1 ? 'reel' : 'reels'}
+                    </span>
+                  </span>
+                )}
+              </div>
+              <p className="hidden lg:block text-[11px] text-zinc-400 mt-0.5 truncate">
+                Open-source satellite travel timeline video studio
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            {videosCreated !== null && (
-              <div
-                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-400/10 border border-emerald-400/25 text-xs font-semibold text-emerald-300 tabular-nums"
-                title="Total travel reels created"
-              >
-                <Film className="w-3.5 h-3.5" />
-                <span>
-                  {videosCreated.toLocaleString()} {videosCreated === 1 ? 'reel' : 'reels'} created
-                </span>
-              </div>
-            )}
+          {/* Right Action Controls (never wrap onto 2 lines) */}
+          <nav className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setShowQuickPaste((s) => !s)}
-              className="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-zinc-200 flex items-center gap-1.5 transition cursor-pointer"
+              className={`px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
+                showQuickPaste
+                  ? 'bg-amber-400/15 border-amber-300/40 text-amber-200'
+                  : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/10 text-zinc-200'
+              }`}
+              title="Paste comma-separated trips"
             >
-              <Wand2 className="w-3.5 h-3.5 text-amber-300" />
-              Paste Trips Text
+              <Wand2 className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+              <span className="sm:hidden">Paste</span>
+              <span className="hidden sm:inline">Paste Trips</span>
             </button>
+
             <button
               type="button"
               onClick={() => setTrips(DEMO_TRIPS)}
-              className="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-1.5 transition cursor-pointer"
+              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
+              title="Load demo trips"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Demo
+              <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+              <span>Demo</span>
             </button>
-          </div>
+
+            <a
+              href="https://github.com/HafizRizwanUmar/travelmapreel"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-xs font-medium text-zinc-200 flex items-center gap-1.5 transition whitespace-nowrap"
+              title="Star travelmapreel on GitHub"
+            >
+              <Star className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+              <span className="hidden sm:inline">GitHub</span>
+            </a>
+          </nav>
         </div>
       </header>
 
@@ -560,18 +584,36 @@ export default function App() {
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
                 Background Music
               </label>
-              <label className="w-full bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-200 flex items-center gap-2 cursor-pointer transition truncate">
-                <Music className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span className="truncate">
-                  {audioFile ? audioFile.name : 'Upload MP3 / WAV'}
-                </span>
-                <input
-                  type="file"
-                  accept="audio/*"
-                  className="hidden"
-                  onChange={(e) => setAudioFile(e.target.files?.[0] ?? null)}
-                />
-              </label>
+              <div className="flex items-center gap-1.5">
+                <label className="flex-1 min-w-0 bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-200 flex items-center gap-2 cursor-pointer transition">
+                  <Music className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <span className="truncate">
+                    {audioFile ? audioFile.name : 'Upload MP3 / WAV'}
+                  </span>
+                  <input
+                    type="file"
+                    accept="audio/mpeg,audio/wav,audio/mp4,audio/ogg,audio/aac,audio/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const picked = e.target.files?.[0] ?? null;
+                      setAudioFile(picked);
+                      // Allow re-selecting the same file later
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+                {audioFile && (
+                  <button
+                    type="button"
+                    onClick={() => setAudioFile(null)}
+                    className="p-2 rounded-xl bg-white/[0.06] hover:bg-rose-500/20 border border-white/10 text-zinc-400 hover:text-rose-300 transition cursor-pointer shrink-0"
+                    title="Remove audio"
+                    aria-label="Remove audio"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
